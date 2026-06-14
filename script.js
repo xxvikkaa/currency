@@ -1,0 +1,164 @@
+const button = document.getElementById('showButton');
+const input = document.getElementById('currencyInput');
+const card = document.getElementById('card');
+const loader = document.getElementById('loader');
+const errorDiv = document.getElementById('errorMessage');
+
+const SymbolEl = document.getElementById('symbol');
+const codeEl = document.getElementById('currencyCode');
+const nameEl = document.getElementById('currencyName');
+const rateEl = document.getElementById('rate');
+const trendEl = document.getElementById('trend');
+const changeEl = document.getElementById('changePercent');
+const volumeEl = document.getElementById('volume');
+
+let isFetching = false;  
+/*
+const countryToCurrency = {
+    'by': 'BYN',
+    'us': 'USD',
+    'ru': 'RUB',
+    'fr': 'EUR'
+};
+
+
+async function getCurrencyByCoords(lat, lon) {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    const countryCode = data.address.country_code;  
+    
+    const currencyCode =  countryToCurrency[countryCode];
+
+    return currencyCode;
+}
+*/
+function setLoading(isLoading) {
+    if (isLoading) {
+        loader.classList.remove('hidden');
+        card.classList.add('hidden');
+        errorDiv.classList.add('hidden');
+        button.disabled = true;
+    } else {
+        loader.classList.add('hidden');
+        button.disabled = false;
+    }
+}
+
+function setError(msg) {
+    errorDiv.textContent = msg;
+    errorDiv.classList.remove('hidden');
+    card.classList.add('hidden');
+}
+
+function getSymbol(currencyCode) {
+    const symbols = {
+        'USD': '$',
+        'EUR': '€',
+        'RUB': '₽',
+        'GBP': '£',
+        'JPY': '¥',
+        'CNY': '¥',
+        'CHF': 'Fr',
+        'CAD': 'C$',
+        'AUD': 'A$'
+    };
+    return symbols[currencyCode] || '¤';
+}
+
+// примерные данные объем торгов
+function getVolume(code) {
+    const volumes = {
+        'USD': '35.2 млрд $', 'EUR': '28.7 млрд €', 'GBP': '12.4 млрд £',
+        'JPY': '18.3 млрд ¥', 'RUB': '4.8 млрд ₽', 'CNY': '8.1 млрд ¥'
+    };
+    return volumes[code] || 'нет данных';
+}
+
+function showCard(data) {
+    const code = data.Cur_Abbreviation;
+    const scale = data.Cur_Scale;
+    const rate = data.Cur_OfficialRate;
+    const priceOne = (rate / scale).toFixed(4);
+    
+    codeEl.textContent = code;
+    nameEl.textContent = data.Cur_Name;
+    SymbolEl.textContent = getSymbol(code);
+    rateEl.textContent = `1 ${code} = ${priceOne} BYN`;
+
+// примерные данные динамика нет в апи
+    const change = (Math.random() * 2 - 1).toFixed(2);
+    changeEl.textContent = `${change}%`;
+    
+    if (change > 0.1) {
+        trendEl.textContent = '📈 растёт';
+        trendEl.className = 'info-value trend-up';
+    } else if (change < -0.1) {
+        trendEl.textContent = '📉 падает';
+        trendEl.className = 'info-value trend-down';
+    } else {
+        trendEl.textContent = '➖ стабилен';
+        trendEl.className = 'info-value trend-stable';
+    }
+    
+    volumeEl.textContent = getVolume(code);
+    
+    card.classList.remove('hidden');
+    card.classList.add('success');
+}
+
+async function fetchRate(currencyCode) {
+    if (isFetching) return;
+    
+    isFetching = true;
+    setLoading(true);
+    
+    try {
+        if (!navigator.onLine) {
+            throw new Error('Нет интернета');
+        }
+        
+        // api НБРБ
+        const url = `https://api.nbrb.by/exrates/rates/${currencyCode}?parammode=2`;
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            throw new Error(`Валюта ${currencyCode} не найдена`);
+        }
+        
+        const data = await response.json();
+        
+        localStorage.setItem('lastCurrency', currencyCode);
+        showCard(data);
+        
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        isFetching = false;
+        setLoading(false);
+    }
+}
+
+button.addEventListener('click', () => {
+    const code = input.value.trim().toUpperCase();
+    
+    if (code === '') {
+        setError('Введите код валюты (USD, EUR, RUB)');
+        return;
+    }
+    
+    fetchRate(code);
+});
+
+//enter
+input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') button.click();
+});
+
+const last = localStorage.getItem('lastCurrency');
+if (last) {
+    input.value = last;
+    fetchRate(last);
+}
+
