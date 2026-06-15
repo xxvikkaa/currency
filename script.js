@@ -12,8 +12,10 @@ const trendEl = document.getElementById('trend');
 const changeEl = document.getElementById('changePercent');
 const volumeEl = document.getElementById('volume');
 
+const geoEl = document.getElementById('locationBtn');
+
 let isFetching = false;  
-/*
+
 const countryToCurrency = {
     'by': 'BYN',
     'us': 'USD',
@@ -21,7 +23,7 @@ const countryToCurrency = {
     'fr': 'EUR'
 };
 
-
+//через апи ищем по коорд код страны
 async function getCurrencyByCoords(lat, lon) {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
     const response = await fetch(url);
@@ -30,19 +32,23 @@ async function getCurrencyByCoords(lat, lon) {
     const countryCode = data.address.country_code;  
     
     const currencyCode =  countryToCurrency[countryCode];
+    console.log(currencyCode);
 
     return currencyCode;
 }
-*/
+
+
 function setLoading(isLoading) {
     if (isLoading) {
         loader.classList.remove('hidden');
         card.classList.add('hidden');
         errorDiv.classList.add('hidden');
         button.disabled = true;
+        geoEl.disabled = true;
     } else {
         loader.classList.add('hidden');
         button.disabled = false;
+        geoEl.disabled = false;
     }
 }
 
@@ -112,7 +118,6 @@ async function fetchRate(currencyCode) {
     if (isFetching) return;
     
     isFetching = true;
-    setLoading(true);
     
     try {
         if (!navigator.onLine) {
@@ -139,6 +144,46 @@ async function fetchRate(currencyCode) {
         setLoading(false);
     }
 }
+
+geoEl.addEventListener('click', () => {
+    if (isFetching) return;
+
+    if (!navigator.geolocation) {
+        setError('Ваш браузер не поддерживает геолокацию');
+        return;
+    }
+    setLoading(true);
+
+    navigator.geolocation.getCurrentPosition(
+        async (position)=> {
+            const lon = position.coords.longitude;
+            const lat = position.coords.latitude;
+            
+            console.log('Широта:', lat);
+            console.log('Долгота:', lon);
+
+            try{
+                const currencyCode = await getCurrencyByCoords(lat, lon);
+                console.log('Найдена валюта:', currencyCode);
+                if(!currencyCode){
+                    throw new Error('не найдена валюта');
+                }
+
+                input.value = currencyCode;
+                await fetchRate(currencyCode);
+                
+            } catch (err) {
+                setError(err.message);
+                setLoading(false);
+            }
+        },
+
+        function(error) {
+            setLoading(false);
+            setError('Не удалось определить местоположение: ' + error.message);
+        }
+    )
+});
 
 button.addEventListener('click', () => {
     const code = input.value.trim().toUpperCase();
