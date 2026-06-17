@@ -4,7 +4,7 @@ const card = document.getElementById('card');
 const loader = document.getElementById('loader');
 const errorDiv = document.getElementById('errorMessage');
 
-const SymbolEl = document.getElementById('symbol');
+const symbolEl = document.getElementById('symbol');
 const codeEl = document.getElementById('currencyCode');
 const nameEl = document.getElementById('currencyName');
 const rateEl = document.getElementById('rate');
@@ -18,22 +18,52 @@ let isFetching = false;
 
 const countryToCurrency = {
     'by': 'BYN',
-    'us': 'USD',
     'ru': 'RUB',
-    'fr': 'EUR'
+    'ua': 'UAH',
+    'pl': 'PLN',
+    'de': 'EUR',
+    'fr': 'EUR',
+    'it': 'EUR',
+    'es': 'EUR',
+    'gb': 'GBP',
+    'ch': 'CHF',
+    'us': 'USD',
+    'ca': 'CAD',
+    'mx': 'MXN',
+    'br': 'BRL',
+    'au': 'AUD',
+    'cn': 'CNY',
+    'jp': 'JPY',
+    'in': 'INR',
+    'kr': 'KRW',
+    'tr': 'TRY'
 };
 
 //через апи ищем по коорд код страны
 async function getCurrencyByCoords(lat, lon) {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
-    const response = await fetch(url);
+
+    const response = await fetch(url, {
+    headers: {
+        'User-Agent': 'CurrencyApp'
+    }
+    });
+
+    if(!response.ok){
+        throw new Error(`Ошибка сервера: ${response.status}`);
+    }
     const data = await response.json();
+    if(!data.address || !data.address.country_code){
+        throw new Error('Не удалось определить страну по координатам')
+    }
     
     const countryCode = data.address.country_code;  
-    
     const currencyCode =  countryToCurrency[countryCode];
     console.log(currencyCode);
-
+    
+    if (!currencyCode) {
+    throw new Error(`Валюта для страны ${countryCode.toUpperCase()} не найдена`);
+}
     return currencyCode;
 }
 
@@ -42,6 +72,7 @@ function setLoading(isLoading) {
     if (isLoading) {
         loader.classList.remove('hidden');
         card.classList.add('hidden');
+        card.classList.remove('success'); 
         errorDiv.classList.add('hidden');
         button.disabled = true;
         geoEl.disabled = true;
@@ -56,10 +87,12 @@ function setError(msg) {
     errorDiv.textContent = msg;
     errorDiv.classList.remove('hidden');
     card.classList.add('hidden');
+    card.classList.remove('success');
 }
 
 function getSymbol(currencyCode) {
     const symbols = {
+        'BYN':'Br',
         'USD': '$',
         'EUR': '€',
         'RUB': '₽',
@@ -73,13 +106,14 @@ function getSymbol(currencyCode) {
     return symbols[currencyCode] || '¤';
 }
 
-// примерные данные объем торгов
 function getVolume(code) {
     const volumes = {
         'USD': '35.2 млрд $', 'EUR': '28.7 млрд €', 'GBP': '12.4 млрд £',
         'JPY': '18.3 млрд ¥', 'RUB': '4.8 млрд ₽', 'CNY': '8.1 млрд ¥'
     };
-    return volumes[code] || 'нет данных';
+    
+    const value = volumes[code];
+    return value ? `${value} (демо)` : 'нет данных';
 }
 
 function showCard(data) {
@@ -90,21 +124,22 @@ function showCard(data) {
     
     codeEl.textContent = code;
     nameEl.textContent = data.Cur_Name;
-    SymbolEl.textContent = getSymbol(code);
+    symbolEl.textContent = getSymbol(code);
     rateEl.textContent = `1 ${code} = ${priceOne} BYN`;
 
 // примерные данные динамика нет в апи
     const change = (Math.random() * 2 - 1).toFixed(2);
-    changeEl.textContent = `${change}%`;
+    const changeValue = Number(change);   //преобр строки в число
+    changeEl.textContent = `${change}%(демо)`;
     
-    if (change > 0.1) {
-        trendEl.textContent = '📈 растёт';
+    if (changeValue > 0.1) {
+        trendEl.textContent = '📈 растёт(демо)';
         trendEl.className = 'info-value trend-up';
-    } else if (change < -0.1) {
-        trendEl.textContent = '📉 падает';
+    } else if (changeValue < -0.1) {
+        trendEl.textContent = '📉 падает(демо)';
         trendEl.className = 'info-value trend-down';
     } else {
-        trendEl.textContent = '➖ стабилен';
+        trendEl.textContent = '➖ стабилен(демо)';
         trendEl.className = 'info-value trend-stable';
     }
     
@@ -116,7 +151,23 @@ function showCard(data) {
 
 async function fetchRate(currencyCode) {
     if (isFetching) return;
-    
+
+    errorDiv.classList.add('hidden');
+    card.classList.remove('success');
+    if(currencyCode == 'BYN'){
+        const mockData = {
+            Cur_Abbreviation: 'BYN',
+            Cur_Name: 'Белорусский рубль',
+            Cur_Scale: 1,
+            Cur_OfficialRate: 1
+        };
+        showCard(mockData);
+        localStorage.setItem('lastCurrency', 'BYN');
+        setLoading(false);
+        return;
+    }
+
+    setLoading(true);
     isFetching = true;
     
     try {
@@ -180,19 +231,42 @@ geoEl.addEventListener('click', () => {
 
         function(error) {
             setLoading(false);
-            setError('Не удалось определить местоположение: ' + error.message);
-        }
-    )
+    
+            let message = '';
+            switch(error.code) {
+            case error.PERMISSION_DENIED:
+                message = 'Разрешите доступ к геолокации в настройках браузера';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                message = 'Не удалось определить местоположение. Попробуйте позже';
+                break;
+            case error.TIMEOUT:
+                message = 'Превышено время ожидания. Проверьте соединение';
+                break;
+            default:
+            message = 'Ошибка геолокации: ' + error.message;
+    }
+    
+    setError(message);
+    }
+    );
 });
 
 button.addEventListener('click', () => {
     const code = input.value.trim().toUpperCase();
     
+    errorDiv.classList.add('hidden');
+
     if (code === '') {
         setError('Введите код валюты (USD, EUR, RUB)');
         return;
     }
     
+    if (!/^[A-Z]{3}$/.test(code)) {
+        setError('Код валюты должен состоять из 3 латинских букв (например, USD, EUR, RUB)');
+        return;
+    }
+
     fetchRate(code);
 });
 
@@ -204,6 +278,8 @@ input.addEventListener('keypress', (e) => {
 const last = localStorage.getItem('lastCurrency');
 if (last) {
     input.value = last;
+    setLoading(true);
     fetchRate(last);
 }
+
 
