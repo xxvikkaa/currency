@@ -141,7 +141,11 @@ function showCard(data) {
         'TRY': -0.72
     };
 
-    changeEl.textContent = `${change[code]}%(демо)`;
+    if(change[code] == undefined){
+        changeEl.textContent = 'нет данных';
+    }else{
+        changeEl.textContent = `${change[code]}%(демо)`;
+    }
 
     if (change > 0.1) {
         trendEl.textContent = '📈 растёт(демо)';
@@ -149,6 +153,8 @@ function showCard(data) {
     } else if (change < -0.1) {
         trendEl.textContent = '📉 падает(демо)';
         trendEl.className = 'info-value trend-down';
+    } else if(change == undefined){
+        trendEl.textContent = 'нет данных';
     } else {
         trendEl.textContent = '➖ стабилен(демо)';
         trendEl.className = 'info-value trend-stable';
