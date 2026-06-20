@@ -1,59 +1,62 @@
 <!DOCTYPE html>
 <html lang="ru">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Курс валют</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <h1>Курс валют</h1>
-        <h2>Базовая валюта - Белорусский рубль (BYN)</h2>
 
-        <div>
-            <label for="currencyInput">Код валюты:</label>
-            <input type="text" id="currencyInput" placeholder="Например, USD">
-            <button id="showButton">Показать курс</button>
-            <button id="locationBtn">Определить мою валюту</button>
-        </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курс валют</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-        
+<body>
+    <h1>Курс валют</h1>
+    <h2>Базовая валюта - Белорусский рубль (BYN)</h2>
 
-        <div id="loader" class="loader-container hidden">
-            <div class="spinner"></div>
-            <div class="loader-text">Загрузка курса...</div>
-        </div>
+    <div>
+        <label for="currencyInput">Код валюты:</label>
+        <input type="text" id="currencyInput" placeholder="USD, EUR" maxlength="3">
+        <button id="showButton">Показать курс</button>
+        <button id="locationBtn">Определить мою валюту</button>
+    </div>
 
-        <div id="errorMessage" class="error-message hidden"></div>
 
-        <div id="card" class="card hidden">
-            <div class="currency-header">
-                <div class="flag" id="symbol">🏦</div>
-                <div class="currency-title">
-                    <div class="currency-code" id="currencyCode">USD</div>
-                    <div class="currency-name" id="currencyName">Доллар США</div>
-                </div>
-            </div>
-            
-            <div class="rate" id="rate">— BYN</div>
-            
-            <div class="info-row">
-                <span class="info-label">📊 Динамика</span>
-                <span class="info-value" id="trend">—</span>
-            </div>
-            
-            <div class="info-row">
-                <span class="info-label">📈 Изменение за 24ч</span>
-                <span class="info-value" id="changePercent">—</span>
-            </div>
-            
-            <div class="info-row">
-                <span class="info-label">💰 Объём торгов (24ч)</span>
-                <span class="info-value" id="volume">—</span>
+
+    <div id="loader" class="loader-container hidden">
+        <div class="spinner"></div>
+        <div class="loader-text">Загрузка курса...</div>
+    </div>
+
+    <div id="errorMessage" class="error-message hidden"></div>
+
+    <div id="card" class="card hidden">
+        <div class="currency-header">
+            <div class="flag" id="symbol">🏦</div>
+            <div class="currency-title">
+                <div class="currency-code" id="currencyCode">USD</div>
+                <div class="currency-name" id="currencyName">Доллар США</div>
             </div>
         </div>
 
-        <script src="script.js"></script>
+        <div class="rate" id="rate">— BYN</div>
 
-    </body>
+        <div class="info-row">
+            <span class="info-label">📊 Динамика</span>
+            <span class="info-value" id="trend">—</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">📈 Изменение за 24ч</span>
+            <span class="info-value" id="changePercent">—</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">💰 Объём торгов (24ч)</span>
+            <span class="info-value" id="volume">—</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
 </html>

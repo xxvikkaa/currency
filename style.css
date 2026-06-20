@@ -18,9 +18,26 @@ h1 {
 }
 
 h2 {
-    font-size: 24px;
+    font-size: 20px;
     margin-bottom: 14px;
     color: #1a1a1a;
+}
+
+.loader-text {
+    text-align: center;
+    margin-top: 10px;
+    color: #666;
+}
+
+.info-label {
+    font-weight: bold;
+    color: #333;
+}
+
+.currency-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
 }
 
 label {
@@ -62,8 +79,8 @@ button {
 }
 
 #locationBtn {
-    margin-top:10px;
-    width: 50%;
+    margin-top: 10px;
+    width: 100%;
     padding: 12px;
     font-size: 16px;
     font-weight: 600;
@@ -74,8 +91,8 @@ button {
     cursor: pointer;
 }
 
-#locationBtn:hover{
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);;
+#locationBtn:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 #showButton:hover {
@@ -171,7 +188,9 @@ button:disabled {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .loader-container {
@@ -198,14 +217,10 @@ button:disabled {
 }
 
 @media (max-width: 480px) {
-    .container {
-        padding: 16px;
-    }
-    
     .rate {
         font-size: 24px;
     }
-    
+
     .flag {
         font-size: 32px;
     }
